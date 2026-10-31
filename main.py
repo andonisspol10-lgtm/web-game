@@ -1,5 +1,9 @@
 import pygame
 import asyncio
+from players import player
+player1data=player('elf',100)
+player2data=player('burger',150)
+
 screen=pygame.display.set_mode((800,600))
 
 player_goust_img=pygame.image.load('phatasma-Photoroom.png')
@@ -50,8 +54,6 @@ player2_vl_y=0
 grounded1=False
 grounded2=False 
 
-player1_health=100
-player2_health=100
 
 runing=True
 
@@ -73,7 +75,6 @@ async def main():
     pygame.init()
     global runing, countdown, player1_cooldown, player2_cooldown
     global onetime1, onetime2, player1_death, player2_death
-    global player1_health, player2_health
     global player1_vl_x, player1_vl_y, player2_vl_x, player2_vl_y
     global grounded1, grounded2, flag1, flag2, click1, click2
 
@@ -181,9 +182,9 @@ async def main():
     def player_attack(player_health,player,flag,enemy,cooldown,click):
         if cooldown<=0 and click:
             if flag:
-                attack_box=pygame.Rect(player.right,player.y,45,35)
+                attack_box=pygame.Rect(player.right,player.y,15,35)
             elif flag==False:
-                attack_box=pygame.Rect(player.left-45,player.y,45,35)
+                attack_box=pygame.Rect(player.left-45,player.y,15,35)
 
             if attack_box.colliderect(enemy) and player_health>0:
                 player_health-=5
@@ -207,8 +208,8 @@ async def main():
         
         key=pygame.key.get_pressed()
         mouse=pygame.mouse.get_pressed()
-        player1_health_bar=pygame.Rect(10,10,player1_health*2,20)
-        player2_health_bar=pygame.Rect(590,10,player2_health*2,20)
+        player1_health_bar=pygame.Rect(10,10,player1data.health*2,20)
+        player2_health_bar=pygame.Rect(590,10,player2data.health*2,20)
 
         for event in pygame.event.get():
 
@@ -217,11 +218,11 @@ async def main():
         grounded1=False
         grounded2=False
 
-        if player1_health<=0  and onetime1:
+        if player1data.health<=0  and onetime1:
             player1_death=False
             onetime1=False
 
-        if player2_health<=0 and onetime2:
+        if player2data.health<=0 and onetime2:
             player2_death=False
             onetime2=False
 
@@ -262,7 +263,7 @@ async def main():
 
         if mouse[0] and click1 and player1_cooldown<=0 and player1_death:
             
-            player2_health,player1_cooldown,click1=player_attack(player2_health,player1,flag1,player2,player1_cooldown,click1)
+            player2data.health,player1_cooldown,click1=player_attack(player2data.health,player1,flag1,player2,player1_cooldown,click1)
 
             if flag1==True:
                 screen.blit(player1attack, (player1.x, player1.y))
@@ -278,7 +279,7 @@ async def main():
 
 
         if mouse[2] and click2 and player2_cooldown<=0 and player2_death:
-            player1_health,player2_cooldown,click2=player_attack(player1_health,player2,flag2,player1,player2_cooldown,click2)
+            player1data.health,player2_cooldown,click2=player_attack(player1data.health,player2,flag2,player1,player2_cooldown,click2)
 
             if flag2==True:
                 screen.blit(player2attack, (player2.x, player2.y))
