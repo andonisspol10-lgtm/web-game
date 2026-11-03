@@ -1,43 +1,40 @@
 import pygame
 import asyncio
+
 from players import player
-player1data=player('elf',100)
-player2data=player('burger',150)
+from flags import allflags
 
-screen=pygame.display.set_mode((800,600))
+player1data=player('elf',100,pygame.image.load('untiteld4.png'),pygame.image.load('phatasma-Photoroom.png'),pygame.image.load('death.png'),pygame.image.load('untiteld4_attack.png'),pygame.Rect(30,30,60,85),0,0,pygame.Rect(10,10,200,20),0)
+player2data=player('burger',150,pygame.image.load('Untitled5.png'),pygame.image.load('phatasma-Photoroom.png'),pygame.image.load('death.png'),pygame.image.load('Untitled5_attack.png'),pygame.Rect(700,30,60,85),0,0,pygame.Rect(590,10,200,20),0)
 
-player_goust_img=pygame.image.load('phatasma-Photoroom.png')
-player_goust_img=pygame.transform.scale(player_goust_img,(85,60))
+flags1=allflags(True,False,True,True,True)
+flags2=allflags(True,False,True,True,True)
 
-player_death_img=pygame.image.load('death.png')
-player_death_img=pygame.transform.scale(player_death_img,(800,600))
+screen=pygame.display.set_mode((800,600))#
 
-player1img=pygame.image.load('untiteld4.png')
-player1img=pygame.transform.scale(player1img,(60,85))
-player1imgleft=pygame.transform.flip(player1img,True,False)
-
-player1attack=pygame.image.load('untiteld4_attack.png')
-player1attack=pygame.transform.scale(player1attack,(60,85))
-player1attackleft=pygame.transform.flip(player1attack,True,False)
-
-countdown=30
-
-player2img=pygame.image.load('Untitled5.png')
-player2img=pygame.transform.scale(player2img,(60,85))
-player2imgleft=pygame.transform.flip(player2img,True,False)
-
-player2attack=pygame.image.load('Untitled5_attack.png')
-player2attack=pygame.transform.scale(player2attack,(60,85))
-player2attackleft=pygame.transform.flip(player2attack,True,False)
-
-clock=pygame.time.Clock()
-
-player1=pygame.Rect(30,30,60,85)
-player2=pygame.Rect(700,30,60,85)
+player1data.img=pygame.transform.scale(player1data.img,(85,60))#
+player2data.img=pygame.transform.scale(player2data.img,(85,60))#
 
 
-flag1=True
-flag2=True
+player_death_img=pygame.transform.scale(player1data.end,(800,600))#
+
+
+player1data.img=pygame.transform.scale(player1data.img,(60,85))#
+player1imgleft=pygame.transform.flip(player1data.img,True,False)#
+
+
+player1attack=pygame.transform.scale(player1data.attack,(60,85))#
+player1attackleft=pygame.transform.flip(player1data.attack,True,False)#
+
+countdown=30#
+
+player2data.img=pygame.transform.scale(player2data.img,(60,85))#
+player2imgleft=pygame.transform.flip(player2data.img,True,False)#
+
+player2data.attack=pygame.transform.scale(player2data.attack,(60,85))#
+player2data.attackleft=pygame.transform.flip(player2data.attack,True,False)#
+
+clock=pygame.time.Clock()#
 
 floor=pygame.Rect(0,590,800,10)
 platforms=['platform1','platform2']
@@ -47,37 +44,11 @@ platform2=pygame.Rect(400,400,200,10)
 wall1=pygame.Rect(0,0,5,600)
 wall2=pygame.Rect(795,0,5,600)
 
-player1_vl_x=0
-player1_vl_y=0
-player2_vl_x=0
-player2_vl_y=0
-grounded1=False
-grounded2=False 
-
-
-runing=True
-
-onetime1=True
-onetime2=True
-
-player1_death=True
-player2_death=True
-
-player1_cooldown=0
-player2_cooldown=0
-click1=True
-click2=True
-
-player1_health_bar_damege=pygame.Rect(10,10,200,20)
-player2_health_bar_damege=pygame.Rect(590,10,200,20)
+running=True
 
 async def main():
     pygame.init()
-    global runing, countdown, player1_cooldown, player2_cooldown
-    global onetime1, onetime2, player1_death, player2_death
-    global player1_vl_x, player1_vl_y, player2_vl_x, player2_vl_y
-    global grounded1, grounded2, flag1, flag2, click1, click2
-
+    global countdown, running
 
     def world(player_vl_x,player_vl_y,grounded,platforms,wall1,wall2,floor,player,player_num):
         
@@ -106,24 +77,23 @@ async def main():
             player_vl_x=0
 
         if player_num==1:
-            if player.colliderect(player2):
+            if player.colliderect(player2data.player):
                 if player_vl_x>0:
-                    player.right=player2.left
+                    player.right=player2data.player.left
                     player_vl_x=0
                 elif player_vl_x<0:
-                    player.left=player2.right
+                    player.left=player2data.player.right
                     player_vl_x=0
         elif player_num==2:
-            if player.colliderect(player1):
+            if player.colliderect(player1data.player):
                 if player_vl_x>0:
-                    player.right=player1.left
+                    player.right=player1data.player.left
                     player_vl_x=0
                 elif player_vl_x<0:
-                    player.left=player1.right
+                    player.left=player1data.player.right
                     player_vl_x=0
 
         return player_vl_x,player_vl_y,grounded
-
 
 
     def player_movement(player_vl_x,player_vl_y,grounded,key,flag,floor,platform1,platform2,player,player_num):
@@ -178,7 +148,6 @@ async def main():
         return player_vl_x,player_vl_y,grounded,flag
 
 
-
     def player_attack(player_health,player,flag,enemy,cooldown,click):
         if cooldown<=0 and click:
             if flag:
@@ -197,14 +166,13 @@ async def main():
         return player_health,cooldown,click
 
 
+    while running:
 
-
-
-    while runing:
-        if onetime1==False or onetime2==False:
+        if flags1.onetime==False or flags2.onetime==False:
             countdown-=1
-        player1_cooldown-=1
-        player2_cooldown-=1
+
+        player1data.cooldown-=1
+        player2data.cooldown-=1
         
         key=pygame.key.get_pressed()
         mouse=pygame.mouse.get_pressed()
@@ -214,45 +182,46 @@ async def main():
         for event in pygame.event.get():
 
             if event.type==pygame.QUIT:
-                runing=False
-        grounded1=False
-        grounded2=False
+                running=False
+                
+        flags1.grounded=False
+        flags2.grounded=False
 
-        if player1data.health<=0  and onetime1:
-            player1_death=False
-            onetime1=False
+        if player1data.health<=0  and flags1.onetime==False:
+            flags1.playerdeath=False
+            flags1.onetime=False
 
-        if player2data.health<=0 and onetime2:
-            player2_death=False
-            onetime2=False
+        if player2data.health<=0 and flags2.onetime==False:
+            flags2.playerdeath=False
+            flags2.onetime=False
 
 
-        if player1_death:
-            player1.y+=player1_vl_y
-            player1.x+=player1_vl_x
-        if player2_death:
-            player2.y+=player2_vl_y
-            player2.x+=player2_vl_x
+        if flags1.playerdeath:
+            player1data.player.y+=player1data.vl_y
+            player1data.player.x+=player1data.vl_x
+        if flags2.playerdeath:
+            player2data.player.y+=player2data.vl_y
+            player2data.player.x+=player2data.vl_x
 
-        if not mouse[0] and not click1 and player1_death:
-            click1=True
-        if not mouse[2] and not click2:
-            click2=True
+        if not mouse[0] and not flags1.click and flags1.playerdeath:
+            flags1.click=True
+        if not mouse[2] and not flags2.click:
+            flags2.click=True
         
         #region
-        if player1_death:
-            player1_vl_x,player1_vl_y,grounded1=world(player1_vl_x,player1_vl_y,grounded1,platforms,wall1,wall2,floor,player1,1)
-            player1_vl_x,player1_vl_y,grounded1,flag1=player_movement(player1_vl_x,player1_vl_y,grounded1,key,flag1,floor,platform1,platform2,player1,1)
-        if player2_death:
-            player2_vl_x,player2_vl_y,grounded2=world(player2_vl_x,player2_vl_y,grounded2,platforms,wall1,wall2,floor,player2,2)
+        if flags1.playerdeath:
+            player1data.vl_x,player1data.vl_y,flags1.grounded=world(player1data.vl_x,player1data.vl_y,flags1.grounded,platforms,wall1,wall2,floor,player1data.player,1)
+            player1data.vl_x,player1data.vl_y,flags1.grounded,flags1.flag=player_movement(player1data.vl_x,player1data.vl_y,flags1.grounded,key,flags1.flag,floor,platform1,platform2,player1data.player,1)
+        if flags2.playerdeath:
+            player2data.vl_x,player2data.vl_y,flags2.grounded=world(player2data.vl_x,player2data.vl_y,flags2.grounded,platforms,wall1,wall2,floor,player2data.player,2)
 
-            player2_vl_x,player2_vl_y,grounded2,flag2=player_movement(player2_vl_x,player2_vl_y,grounded2,key,flag2,floor,platform1,platform2,player2,2)
+            player2data.vl_x,player2data.vl_y,flags2.grounded,flags2.flag=player_movement(player2data.vl_x,player2data.vl_y,flags2.grounded,key,flags2.flag,floor,platform1,platform2,player2data.player,2)
         #endregion
 
         screen.fill('purple')
         
-        pygame.draw.rect(screen,'red',player1_health_bar_damege)
-        pygame.draw.rect(screen,'red',player2_health_bar_damege)
+        pygame.draw.rect(screen,'red',player1data.health_bar)
+        pygame.draw.rect(screen,'red',player2data.health_bar)
 
         pygame.draw.rect(screen,'green',player1_health_bar)
         pygame.draw.rect(screen,'green',player2_health_bar)
@@ -261,42 +230,41 @@ async def main():
         #pygame.draw.rect(screen,'gray',player1) # --hitbox--
         #pygame.draw.rect(screen,'gray',player2) # --hitbox--
 
-        if mouse[0] and click1 and player1_cooldown<=0 and player1_death:
+        if mouse[0] and flags1.click and player1data.cooldown<=0 and flags1.playerdeath:
             
-            player2data.health,player1_cooldown,click1=player_attack(player2data.health,player1,flag1,player2,player1_cooldown,click1)
+            player2data.health,player1data.cooldown,flags1.click=player_attack(player2data.health,player1data.player,flags1.flag,player2data.player,player1data.cooldown,flags1.click)
 
-            if flag1==True:
-                screen.blit(player1attack, (player1.x, player1.y))
+            if flags1.flag==True:
+                screen.blit(player1data.attack,(player1data.player.x, player1data.player.y))
 
-            elif flag1==False:
-                screen.blit(player1attackleft, (player1.x, player1.y))   
+            elif flags1.flag==False:
+                screen.blit(player1data.attack, (player1data.player.x, player1data.player.y))   
 
-        elif flag1==True and player1_death:
-            screen.blit(player1img, (player1.x, player1.y))
+        elif flags1.flag==True:
+            screen.blit(player1data.img, (player1data.player.x, player1data.player.y))
 
-        elif flag1==False and player1_death:
-            screen.blit(player1imgleft, (player1.x, player1.y))
+        elif flags1.flag==False:
+            screen.blit(player1imgleft, (player1data.player.x, player1data.player.y))
 
+        if mouse[2] and flags2.click and player2data.cooldown<=0 and flags2.playerdeath:
+            player1data.health,player2data.cooldown,flags2.click=player_attack(player1data.health,player2data.player,flags2.flag,player1data.player,player2data.cooldown,flags2.click)
 
-        if mouse[2] and click2 and player2_cooldown<=0 and player2_death:
-            player1data.health,player2_cooldown,click2=player_attack(player1data.health,player2,flag2,player1,player2_cooldown,click2)
+            if flags2.flag==True:
+                screen.blit(player2data.attack, (player2data.player.x, player2data.player.y))
 
-            if flag2==True:
-                screen.blit(player2attack, (player2.x, player2.y))
+            elif flags2.flag==False:
+                screen.blit(player2data.attack, (player2data.player.x, player2data.player.y))
 
-            elif flag2==False:
-                screen.blit(player2attackleft, (player2.x, player2.y))
+        elif flags2.flag==True and flags2.playerdeath:
+            screen.blit(player2data.img, (player2data.player.x, player2data.player.y))
 
-        elif flag2==True and player2_death:
-            screen.blit(player2img, (player2.x, player2.y))
+        elif flags2.flag==False and flags2.playerdeath:
+            screen.blit(player2imgleft, (player2data.player.x, player2data.player.y))
 
-        elif flag2==False and player2_death:
-            screen.blit(player2imgleft, (player2.x, player2.y))
-
-        if onetime1==False:
-            screen.blit(player_goust_img,(player1.x,player1.y))
-        if onetime2==False:
-            screen.blit(player_goust_img,(player2.x,player2.y))
+        if flags1.onetime==False:
+            screen.blit(player1data.ghost_img,(player1data.player.x,player1data.player.y))
+        if flags2.onetime==False:
+            screen.blit(player2data.ghost_img,(player2data.player.x,player2data.player.y))
         pygame.draw.rect(screen,'brown',floor)
         pygame.draw.rect(screen,'brown',platform1)
         pygame.draw.rect(screen,'brown',platform2)
@@ -304,7 +272,7 @@ async def main():
         pygame.draw.rect(screen,'purple',wall1)
 
         if countdown<1:
-            screen.blit(player_death_img, (0,0))
+            screen.blit(player1data.end, (0,0))
         pygame.display.flip()
         clock.tick(60)
         await asyncio.sleep(0)
