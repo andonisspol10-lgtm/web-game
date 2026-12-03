@@ -4,5 +4,5 @@ class allflags:
          self.flag=flagpar
          self.grounded=groundedpar
          self.onetime=onetimepar
-         self.playerdeath=playerdeathpar
+         self.playerdeath=playerdeathpar 
          self.click=clickpar
