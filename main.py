@@ -5,7 +5,7 @@ import copy
 from players import player
 from flags import allflags
 
-mapworldnum=2
+mapworldnum=1
 
 player1data=player('elf',100,pygame.image.load('untiteld4.png'),pygame.image.load('phatasma-Photoroom.png'),pygame.image.load('death.png'),pygame.image.load('untiteld4_attack.png'),pygame.Rect(30,30,60,85),0,0,pygame.Rect(10,10,200,20),0)
 player2data=player('burger',150,pygame.image.load('Untitled5.png'),pygame.image.load('phatasma-Photoroom.png'),pygame.image.load('death.png'),pygame.image.load('Untitled5_attack.png'),pygame.Rect(700,30,60,85),0,0,pygame.Rect(590,10,200,20),0)
@@ -86,14 +86,20 @@ async def main():
         for platform in platforms:
             if mapworldnum==1:
                 if player.colliderect(platform):
-                    if player_vl_y>0:
+                    if player.bottom>platform.top and player.bottom<(platform.bottom-platform.top)*5/100 + platform.top and player_vl_y>0:
                         player.bottom=platform.top
                         player_vl_y=0
                         grounded=True
-                    elif player_vl_y<0:
+                    elif player.top<platform.bottom and player.top>(platform.bottom-platform.top)*95/100 + platform.top and player_vl_y<0:
                         player.top=platform.bottom
                         player_vl_y=0
                         grounded=False
+                    elif player.right>platform.left and player.right<(platform.right-platform.left)*5/100 + platform.left and player_vl_x>0:
+                        player.right=platform.left
+                        player_vl_x=0
+                    elif player.left<platform.right and player.left>(platform.right-platform.left)*95/100 + platform.left and player_vl_x<0:
+                        player.left=platform.right
+                        player_vl_x=0
             if mapworldnum==2:
                 if player.colliderect(platform) and platform != floor:
                     if player_vl_y>0:
