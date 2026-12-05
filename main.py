@@ -5,7 +5,7 @@ import copy
 from players import player
 from flags import allflags
 
-mapworldnum=1
+mapworldnum=2
 
 player1data=player('elf',100,pygame.image.load('untiteld4.png'),pygame.image.load('phatasma-Photoroom.png'),pygame.image.load('death.png'),pygame.image.load('untiteld4_attack.png'),pygame.Rect(30,30,60,85),0,0,pygame.Rect(10,10,200,20),0)
 player2data=player('burger',150,pygame.image.load('Untitled5.png'),pygame.image.load('phatasma-Photoroom.png'),pygame.image.load('death.png'),pygame.image.load('Untitled5_attack.png'),pygame.Rect(700,30,60,85),0,0,pygame.Rect(590,10,200,20),0)
@@ -45,6 +45,7 @@ wall1=pygame.Rect(0,0,5,600)
 wall2=pygame.Rect(795,0,5,600)
 
 parts1=[copy.deepcopy(floor),copy.deepcopy(platform1),copy.deepcopy(platform2)]
+colar1=['brown','brown','brown']
 running=True
 #endregion
 
@@ -59,6 +60,7 @@ main_platform=pygame.Rect(150,400,300,10)
 buildingwall1=pygame.Rect(150,250,5,150)
 
 parts2=[copy.deepcopy(platform1),copy.deepcopy(platform2),copy.deepcopy(platform3),copy.deepcopy(main_platform),copy.deepcopy(buildingwall1),copy.deepcopy(floor)]
+colar2=['brown','brown','brown','gray','gray','red']
 #endregion
 
 
@@ -71,28 +73,37 @@ async def main():
         if mapworldnum==1:
             drawer=parts1
             platforms=parts1
+            colar=colar1
         elif mapworldnum==2:
             drawer=parts2
             platforms=parts2
-        return drawer,platforms
+            colar=colar2
+        return drawer,platforms,colar
 
 
-    def world(player_vl_x,player_vl_y,grounded,platforms,wall1,wall2,floor,player,player_num):
+    def world(player_vl_x,player_vl_y,grounded,platforms,wall1,wall2,player,player_num,health):
         
-        if player.colliderect(floor):
-                player.bottom=floor.top
-                player_vl_y=0
-                grounded=True
-        for x in range(len(platforms)):
-            if player.colliderect(platforms[x]):
-                if player_vl_y>0:
-                    player.bottom=eval(platforms[x]).top
-                    player_vl_y=0
-                    grounded=True
-                elif player_vl_y<0:
-                    player.top=eval(platforms[x]).bottom
-                    player_vl_y=0
-                    grounded=True
+        for platform in platforms:
+            if mapworldnum==1:
+                if player.colliderect(platform):
+                    if player_vl_y>0:
+                        player.bottom=platform.top
+                        player_vl_y=0
+                        grounded=True
+                    elif player_vl_y<0:
+                        player.top=platform.bottom
+                        player_vl_y=0
+                        grounded=False
+            if mapworldnum==2:
+                if player.colliderect(platform) and platform != floor:
+                    if player_vl_y>0:
+                        player.bottom=platform.top
+                        player_vl_y=0
+                        grounded=True
+                    elif player_vl_y<0:
+                        player.top=platform.bottom
+                        player_vl_y=0
+                        grounded=False
         
             
         if player.colliderect(wall1):
@@ -119,11 +130,15 @@ async def main():
                 elif player_vl_x<0:
                     player.left=player1data.player.right
                     player_vl_x=0
+        if mapworldnum==2:
+                if player.colliderect(floor):
+                    health-=25
+        
 
-        return player_vl_x,player_vl_y,grounded
+        return player_vl_x,player_vl_y,grounded,health
 
 
-    def player_movement(player_vl_x,player_vl_y,grounded,key,flag,floor,platform1,platform2,player,player_num):
+    def player_movement(player_vl_x,player_vl_y,grounded,key,flag,player,player_num):
         print(player)
         if player_num==1:    
             if key[pygame.K_d] and player_vl_x<5:
@@ -133,16 +148,8 @@ async def main():
                 player_vl_x-=1
                 flag=False
 
-            if key[pygame.K_SPACE] :
-            
-                if player.bottom==floor.top and grounded:
-                    player_vl_y=-20
-                
-                if player.bottom==platform1.top and grounded:
-                    player_vl_y=-20
-                
-                if player.bottom==platform2.top and grounded:
-                    player_vl_y=-20
+            if key[pygame.K_SPACE] and grounded:
+                player_vl_y=-20
 
         elif player_num==2:        
             if key[pygame.K_RIGHT] and player_vl_x<5:
@@ -152,16 +159,8 @@ async def main():
                 player_vl_x-=1
                 flag=False
 
-            if key[pygame.K_UP] :
-            
-                    if player.bottom==floor.top and grounded:
-                        player_vl_y=-20
-                    
-                    if player.bottom==platform1.top and grounded:
-                        player_vl_y=-20
-                    
-                    if player.bottom==platform2.top and grounded:
-                        player_vl_y=-20
+            if key[pygame.K_UP] and grounded:
+                player_vl_y=-20
 
         if player_vl_y<5:
                 player_vl_y+=1
@@ -190,11 +189,12 @@ async def main():
             cooldown=15
             click=False
 
+
+
         return player_health,cooldown,click
 
 
     while running:
-
         if flags1.onetime==False or flags2.onetime==False:
             countdown-=1
 
@@ -237,15 +237,15 @@ async def main():
         
         #region
 
-        drawer,platforms=draw_map()
+        drawer,platforms,colar=draw_map()
 
         if flags1.playerdeath:
-            player1data.vl_x,player1data.vl_y,flags1.grounded=world(player1data.vl_x,player1data.vl_y,flags1.grounded,platforms,wall1,wall2,floor,player1data.player,1)
-            player1data.vl_x,player1data.vl_y,flags1.grounded,flags1.flag=player_movement(player1data.vl_x,player1data.vl_y,flags1.grounded,key,flags1.flag,floor,platform1,platform2,player1data.player,1)
+            player1data.vl_x,player1data.vl_y,flags1.grounded,player1data.health=world(player1data.vl_x,player1data.vl_y,flags1.grounded,platforms,wall1,wall2,player1data.player,1,player1data.health)
+            player1data.vl_x,player1data.vl_y,flags1.grounded,flags1.flag=player_movement(player1data.vl_x,player1data.vl_y,flags1.grounded,key,flags1.flag,player1data.player,1)
         if flags2.playerdeath:
-            player2data.vl_x,player2data.vl_y,flags2.grounded=world(player2data.vl_x,player2data.vl_y,flags2.grounded,platforms,wall1,wall2,floor,player2data.player,2)
+            player2data.vl_x,player2data.vl_y,flags2.grounded,player2data.health=world(player2data.vl_x,player2data.vl_y,flags2.grounded,platforms,wall1,wall2,player2data.player,2,player2data.health)
 
-            player2data.vl_x,player2data.vl_y,flags2.grounded,flags2.flag=player_movement(player2data.vl_x,player2data.vl_y,flags2.grounded,key,flags2.flag,floor,platform1,platform2,player2data.player,2)
+            player2data.vl_x,player2data.vl_y,flags2.grounded,flags2.flag=player_movement(player2data.vl_x,player2data.vl_y,flags2.grounded,key,flags2.flag,player2data.player,2)
         #endregion
 
 
@@ -299,7 +299,7 @@ async def main():
             screen.blit(player2data.ghost,(player2data.player.x,player2data.player.y))
 
         for x in range(len(drawer)):
-            pygame.draw.rect(screen,'black',drawer[x])
+            pygame.draw.rect(screen,colar[x],drawer[x])
 
         if countdown<1:
             screen.blit(player1data.end, (0,0))
